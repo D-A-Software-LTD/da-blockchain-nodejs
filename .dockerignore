@@ -1,0 +1,9 @@
+node_modules
+npm-debug.log
+.env
+artifacts
+cache
+deployments
+coverage
+coverage.json
+typechain-types
