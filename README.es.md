@@ -77,6 +77,21 @@ Una vez que el servidor esté funcionando, accede a Swagger UI en:
 http://localhost:3000/api-docs
 ```
 
+La documentación solicita `API_DOCS_USER` y `API_DOCS_PASSWORD` mediante Basic Auth. Todas las rutas `/api/...` requieren además la clave general configurada en el header:
+
+```http
+x-api-key: valor-de-API_KEY
+```
+
+Todos los endpoints usan la misma clave `API_KEY`. Se configura en `.env` y no se almacena en una base de datos. Swagger muestra el esquema de seguridad en **Authorize**.
+
+Ejemplo:
+
+```bash
+curl -H "x-api-key: $API_KEY" \
+  http://localhost:3000/api/aircraft/1
+```
+
 ## Endpoints de la API
 
 ### Contratos
@@ -188,6 +203,9 @@ Para instrucciones detalladas paso a paso, ver la [Guía de Flujo de Uso](docs/u
 | `NAAS_RPC_NODE_URL_MAINNET` | URL RPC del mainnet | Sí |
 | `NAAS_USER_PRIVATE_KEY` | Clave privada (sin 0x) | Sí |
 | `PORT` | Puerto del servidor API | No (default: 3000) |
+| `API_DOCS_USER` | Usuario Basic Auth de Swagger | Sí |
+| `API_DOCS_PASSWORD` | Contraseña Basic Auth de Swagger | Sí |
+| `API_KEY` | Clave general de todos los endpoints | Sí |
 
 ## Licencia
 

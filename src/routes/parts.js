@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const { body, validationResult } = require("express-validator");
 const BlockchainService = require("../services/blockchain");
+const { API_KEY_ENV, requireApiKey } = require("../middleware/auth");
 
 /**
  * @swagger
@@ -40,6 +41,7 @@ const BlockchainService = require("../services/blockchain");
  */
 router.post(
   "/register",
+  requireApiKey(API_KEY_ENV.GENERAL),
   [
     body("serialNumber").notEmpty().withMessage("Serial number is required"),
     body("partNumber").notEmpty().withMessage("Part number is required"),
@@ -107,6 +109,7 @@ router.post(
  */
 router.post(
   "/install",
+  requireApiKey(API_KEY_ENV.GENERAL),
   [
     body("partId").isNumeric().withMessage("Part ID must be a number"),
     body("aircraftId").isNumeric().withMessage("Aircraft ID must be a number"),
@@ -171,6 +174,7 @@ router.post(
  */
 router.post(
   "/remove/temporary",
+  requireApiKey(API_KEY_ENV.GENERAL),
   [
     body("partId").isNumeric().withMessage("Part ID must be a number"),
     body("operator").notEmpty().withMessage("Operator is required"),
@@ -233,6 +237,7 @@ router.post(
  */
 router.post(
   "/remove/permanent",
+  requireApiKey(API_KEY_ENV.GENERAL),
   [
     body("partId").isNumeric().withMessage("Part ID must be a number"),
     body("operator").notEmpty().withMessage("Operator is required"),
@@ -295,6 +300,7 @@ router.post(
  */
 router.post(
   "/return",
+  requireApiKey(API_KEY_ENV.GENERAL),
   [
     body("partId").isNumeric().withMessage("Part ID must be a number"),
     body("operator").notEmpty().withMessage("Operator is required"),
@@ -325,38 +331,6 @@ router.post(
 
 /**
  * @swagger
- * /api/parts/{id}:
- *   get:
- *     summary: Obtener información de una pieza
- *     tags: [Parts]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *     responses:
- *       200:
- *         description: Información de la pieza
- */
-router.get("/:id", async (req, res) => {
-  try {
-    const part = await BlockchainService.callView("getPart", [req.params.id]);
-    res.json({
-      id: part.id.toString(),
-      serialNumber: part.serialNumber,
-      partNumber: part.partNumber,
-      status: ["IN_STOCK", "INSTALLED", "REMOVED_TEMP", "REMOVED_PERM"][part.status],
-      currentAircraftId: part.currentAircraftId.toString(),
-    });
-  } catch (error) {
-    console.error("Get part error:", error);
-    res.status(500).json({ error: "Failed to get part", details: error.message });
-  }
-});
-
-/**
- * @swagger
  * /api/parts/serial/{serialNumber}:
  *   get:
  *     summary: Obtener pieza por número de serie
@@ -371,7 +345,7 @@ router.get("/:id", async (req, res) => {
  *       200:
  *         description: Información de la pieza
  */
-router.get("/serial/:serialNumber", async (req, res) => {
+router.get("/serial/:serialNumber", requireApiKey(API_KEY_ENV.GENERAL), async (req, res) => {
   try {
     const part = await BlockchainService.callView("getPartBySerial", [req.params.serialNumber]);
     res.json({
@@ -403,7 +377,7 @@ router.get("/serial/:serialNumber", async (req, res) => {
  *       200:
  *         description: Lista de movimientos
  */
-router.get("/:id/movements", async (req, res) => {
+router.get("/:id/movements", requireApiKey(API_KEY_ENV.GENERAL), async (req, res) => {
   try {
     const count = await BlockchainService.callView("getPartMovementCount", [req.params.id]);
     const movements = [];
@@ -428,6 +402,38 @@ router.get("/:id/movements", async (req, res) => {
   } catch (error) {
     console.error("Get part movements error:", error);
     res.status(500).json({ error: "Failed to get movements", details: error.message });
+  }
+});
+
+/**
+ * @swagger
+ * /api/parts/{id}:
+ *   get:
+ *     summary: Obtener información de una pieza
+ *     tags: [Parts]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Información de la pieza
+ */
+router.get("/:id", requireApiKey(API_KEY_ENV.GENERAL), async (req, res) => {
+  try {
+    const part = await BlockchainService.callView("getPart", [req.params.id]);
+    res.json({
+      id: part.id.toString(),
+      serialNumber: part.serialNumber,
+      partNumber: part.partNumber,
+      status: ["IN_STOCK", "INSTALLED", "REMOVED_TEMP", "REMOVED_PERM"][part.status],
+      currentAircraftId: part.currentAircraftId.toString(),
+    });
+  } catch (error) {
+    console.error("Get part error:", error);
+    res.status(500).json({ error: "Failed to get part", details: error.message });
   }
 });
 

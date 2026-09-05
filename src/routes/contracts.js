@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const BlockchainService = require("../services/blockchain");
+const { API_KEY_ENV, requireApiKey } = require("../middleware/auth");
 
 /**
  * @swagger
@@ -14,7 +15,7 @@ const BlockchainService = require("../services/blockchain");
  *       500:
  *         description: Error en compilación
  */
-router.post("/compile", async (req, res) => {
+router.post("/compile", requireApiKey(API_KEY_ENV.GENERAL), async (req, res) => {
   try {
     const result = await BlockchainService.compileContract();
     res.json(result);
@@ -36,7 +37,7 @@ router.post("/compile", async (req, res) => {
  *       500:
  *         description: Error en deploy
  */
-router.post("/deploy", async (req, res) => {
+router.post("/deploy", requireApiKey(API_KEY_ENV.GENERAL), async (req, res) => {
   try {
     const result = await BlockchainService.deployContract();
     res.json(result);
@@ -56,7 +57,7 @@ router.post("/deploy", async (req, res) => {
  *       200:
  *         description: Estado del servicio
  */
-router.get("/status", (req, res) => {
+router.get("/status", requireApiKey(API_KEY_ENV.GENERAL), (req, res) => {
   res.json({
     initialized: BlockchainService.isInitialized,
     network: BlockchainService.network,

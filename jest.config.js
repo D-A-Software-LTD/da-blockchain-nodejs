@@ -8,5 +8,6 @@ module.exports = {
   testMatch: [
     "**/test/api/**/*.test.js",
   ],
+  setupFiles: ["<rootDir>/test/setup.js"],
   verbose: true,
 };

@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const { body, validationResult } = require("express-validator");
 const VerificationService = require("../services/verification");
+const { API_KEY_ENV, requireApiKey } = require("../middleware/auth");
 
 /**
  * @swagger
@@ -20,7 +21,7 @@ const VerificationService = require("../services/verification");
  *       200:
  *         description: Resultado de verificación
  */
-router.get("/tx/:hash", async (req, res) => {
+router.get("/tx/:hash", requireApiKey(API_KEY_ENV.GENERAL), async (req, res) => {
   try {
     const result = await VerificationService.verifyTransaction(req.params.hash);
     res.json(result);
@@ -67,6 +68,7 @@ router.get("/tx/:hash", async (req, res) => {
  */
 router.post(
   "/aircraft",
+  requireApiKey(API_KEY_ENV.GENERAL),
   [
     body("aircraftId").isNumeric().withMessage("aircraftId must be a number"),
     body("expectedData").isObject().withMessage("expectedData must be an object"),
@@ -125,6 +127,7 @@ router.post(
  */
 router.post(
   "/part",
+  requireApiKey(API_KEY_ENV.GENERAL),
   [
     body("partId").isNumeric().withMessage("partId must be a number"),
     body("expectedData").isObject().withMessage("expectedData must be an object"),
@@ -183,6 +186,7 @@ router.post(
  */
 router.post(
   "/movements",
+  requireApiKey(API_KEY_ENV.GENERAL),
   [
     body("partId").isNumeric().withMessage("partId must be a number"),
     body("expectedMovements").isArray().withMessage("expectedMovements must be an array"),
@@ -239,7 +243,7 @@ router.post(
  *       200:
  *         description: Resultado de verificación batch
  */
-router.post("/batch", async (req, res) => {
+router.post("/batch", requireApiKey(API_KEY_ENV.GENERAL), async (req, res) => {
   try {
     const result = await VerificationService.verifyBatch(req.body);
     res.json(result);

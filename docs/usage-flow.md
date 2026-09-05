@@ -91,9 +91,28 @@ NAAS_RPC_NODE_URL_TESTNET=https://testnet-naas.lacnet.com/rpc
 NAAS_RPC_NODE_URL_MAINNET=https://mainnet-naas.lacnet.com/rpc
 NAAS_USER_PRIVATE_KEY=your_private_key_here
 PORT=3000
+
+# Swagger Basic Auth
+API_DOCS_USER=docs
+API_DOCS_PASSWORD=use-a-strong-password
+
+# Configure API_KEY from .env.example with a unique random value.
 ```
 
 **Important:** Never commit the `.env` file to git. It contains secrets.
+
+### API Authentication
+
+Swagger is protected with Basic Auth. Use the values from `API_DOCS_USER` and `API_DOCS_PASSWORD` when opening `/api-docs`.
+
+Every `/api/...` request also needs the general API key:
+
+```bash
+curl -H "x-api-key: $API_KEY" \
+  http://localhost:3000/api/aircraft/1
+```
+
+For the examples below, send `API_KEY` as the `x-api-key` header.
 
 ### Step 3: Compile the Smart Contract
 
@@ -393,9 +412,9 @@ Use the verification commands shown in each workflow above.
 
 ### Method 2: Using Swagger UI
 
-1. Open `http://localhost:3000/api-docs` in your browser
-2. Click on any endpoint
-3. Click "Try it out"
+1. Open `http://localhost:3000/api-docs` in your browser and enter the Basic Auth credentials
+2. Click **Authorize** and provide the key for the selected endpoint
+3. Click on any endpoint and then **Try it out**
 4. Fill in the parameters
 5. Click "Execute"
 6. Read the response

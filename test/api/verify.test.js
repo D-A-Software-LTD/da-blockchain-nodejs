@@ -85,7 +85,9 @@ app.use("/api/verify", verifyRouter);
 describe("Verification API", () => {
   describe("GET /api/verify/tx/:hash", () => {
     it("should verify a valid transaction", async () => {
-      const res = await request(app).get("/api/verify/tx/0xabc123");
+      const res = await request(app)
+        .get("/api/verify/tx/0xabc123")
+        .set("x-api-key", process.env.API_KEY);
       expect(res.status).toBe(200);
       expect(res.body.exists).toBe(true);
       expect(res.body.blockNumber).toBe(12345);
@@ -97,6 +99,7 @@ describe("Verification API", () => {
     it("should verify aircraft with matching data", async () => {
       const res = await request(app)
         .post("/api/verify/aircraft")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           aircraftId: 1,
           expectedData: {
@@ -114,6 +117,7 @@ describe("Verification API", () => {
     it("should detect differences in aircraft data", async () => {
       const res = await request(app)
         .post("/api/verify/aircraft")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           aircraftId: 1,
           expectedData: {
@@ -131,6 +135,7 @@ describe("Verification API", () => {
     it("should return 400 with missing aircraftId", async () => {
       const res = await request(app)
         .post("/api/verify/aircraft")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           expectedData: { model: "B737" },
         });
@@ -140,6 +145,7 @@ describe("Verification API", () => {
     it("should return 400 with missing expectedData", async () => {
       const res = await request(app)
         .post("/api/verify/aircraft")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           aircraftId: 1,
         });
@@ -151,6 +157,7 @@ describe("Verification API", () => {
     it("should verify part with matching data", async () => {
       const res = await request(app)
         .post("/api/verify/part")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           partId: 1,
           expectedData: {
@@ -168,6 +175,7 @@ describe("Verification API", () => {
     it("should detect differences in part data", async () => {
       const res = await request(app)
         .post("/api/verify/part")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           partId: 1,
           expectedData: {
@@ -185,6 +193,7 @@ describe("Verification API", () => {
     it("should return 400 with missing partId", async () => {
       const res = await request(app)
         .post("/api/verify/part")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           expectedData: { serialNumber: "SN-001" },
         });
@@ -196,6 +205,7 @@ describe("Verification API", () => {
     it("should verify movements with matching data", async () => {
       const res = await request(app)
         .post("/api/verify/movements")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           partId: 1,
           expectedMovements: [
@@ -212,6 +222,7 @@ describe("Verification API", () => {
     it("should detect count mismatch", async () => {
       const res = await request(app)
         .post("/api/verify/movements")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           partId: 1,
           expectedMovements: [
@@ -226,6 +237,7 @@ describe("Verification API", () => {
     it("should return 400 with missing partId", async () => {
       const res = await request(app)
         .post("/api/verify/movements")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           expectedMovements: [],
         });
@@ -235,6 +247,7 @@ describe("Verification API", () => {
     it("should return 400 with non-array expectedMovements", async () => {
       const res = await request(app)
         .post("/api/verify/movements")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           partId: 1,
           expectedMovements: "not an array",
@@ -247,6 +260,7 @@ describe("Verification API", () => {
     it("should verify multiple entities", async () => {
       const res = await request(app)
         .post("/api/verify/batch")
+        .set("x-api-key", process.env.API_KEY)
         .send({
           aircrafts: [
             {
@@ -270,6 +284,7 @@ describe("Verification API", () => {
     it("should handle empty batch", async () => {
       const res = await request(app)
         .post("/api/verify/batch")
+        .set("x-api-key", process.env.API_KEY)
         .send({});
       expect(res.status).toBe(200);
       expect(res.body.summary.total).toBe(0);

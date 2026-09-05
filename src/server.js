@@ -5,6 +5,11 @@ const morgan = require("morgan");
 const swaggerJsdoc = require("swagger-jsdoc");
 const swaggerUi = require("swagger-ui-express");
 require("dotenv").config();
+const {
+  addSwaggerSecurity,
+  requireDocsAuth,
+  validateSecurityConfig,
+} = require("./middleware/auth");
 
 const contractsRouter = require("./routes/contracts");
 const aircraftRouter = require("./routes/aircraft");
@@ -14,6 +19,8 @@ const BlockchainService = require("./services/blockchain");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+validateSecurityConfig();
 
 app.use(helmet());
 app.use(cors());
@@ -38,8 +45,8 @@ const swaggerOptions = {
   apis: ["./src/routes/*.js"],
 };
 
-const swaggerSpec = swaggerJsdoc(swaggerOptions);
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+const swaggerSpec = addSwaggerSecurity(swaggerJsdoc(swaggerOptions));
+app.use("/api-docs", requireDocsAuth, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/api/contracts", contractsRouter);
 app.use("/api/aircraft", aircraftRouter);

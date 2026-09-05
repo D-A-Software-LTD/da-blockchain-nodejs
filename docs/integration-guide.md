@@ -313,14 +313,21 @@ Content-Type: application/json
 
 ## Complete Workflow Example
 
+The API requires the general key in `x-api-key`. Keep it in the `API_KEY` environment variable.
+
 ```javascript
 // Your inventory system code
+
+const apiKeyHeaders = (apiKey) => ({
+  'Content-Type': 'application/json',
+  'x-api-key': apiKey
+});
 
 async function registerAircraftWithBlockchain(aircraftData) {
   // 1. Send to blockchain
   const response = await fetch('http://blockchain-api:3000/api/aircraft/register', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: apiKeyHeaders(process.env.API_KEY),
     body: JSON.stringify(aircraftData)
   });
   const result = await response.json();
@@ -345,7 +352,7 @@ async function verifyAircraftIntegrity(aircraftId) {
   // 2. Verify against blockchain
   const response = await fetch('http://blockchain-api:3000/api/verify/aircraft', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: apiKeyHeaders(process.env.API_KEY),
     body: JSON.stringify({
       aircraftId: aircraftId,
       expectedData: {
@@ -368,7 +375,9 @@ async function verifyAircraftIntegrity(aircraftId) {
 }
 
 async function verifyTransaction(txHash) {
-  const response = await fetch(`http://blockchain-api:3000/api/verify/tx/${txHash}`);
+  const response = await fetch(`http://blockchain-api:3000/api/verify/tx/${txHash}`, {
+    headers: { 'x-api-key': process.env.API_KEY }
+  });
   const result = await response.json();
 
   if (!result.exists) {
