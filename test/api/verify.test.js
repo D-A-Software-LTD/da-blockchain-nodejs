@@ -27,6 +27,7 @@ jest.mock("../../src/services/blockchain", () => {
           model: "B737",
           aircraft: "N12345",
           dn: "DN-001",
+          customer: "Acme",
           active: true,
           exists: true,
         });
@@ -106,6 +107,7 @@ describe("Verification API", () => {
             model: "B737",
             aircraft: "N12345",
             dn: "DN-001",
+            customer: "Acme",
             active: true,
           },
         });
@@ -124,6 +126,7 @@ describe("Verification API", () => {
             model: "A320",
             aircraft: "N12345",
             dn: "DN-001",
+            customer: "Acme",
             active: true,
           },
         });
@@ -265,7 +268,7 @@ describe("Verification API", () => {
           aircrafts: [
             {
               id: 1,
-              data: { model: "B737", aircraft: "N12345", dn: "DN-001", active: true },
+              data: { model: "B737", aircraft: "N12345", dn: "DN-001", customer: "Acme", active: true },
             },
           ],
           parts: [

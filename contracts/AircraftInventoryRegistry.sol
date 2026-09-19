@@ -13,6 +13,7 @@ contract AircraftInventoryRegistry is BaseRelayRecipient {
         string model;
         string aircraft;
         string dn;
+        string customer;
         bool active;
         bool exists;
     }
@@ -46,7 +47,7 @@ contract AircraftInventoryRegistry is BaseRelayRecipient {
     mapping(string => bool) public aircraftExistsByTail;
     mapping(string => bool) public partExistsBySerial;
 
-    event AircraftRegistered(uint256 indexed aircraftId, string model, string aircraft, string dn, string operator, string workArea);
+    event AircraftRegistered(uint256 indexed aircraftId, string model, string aircraft, string dn, string customer, string operator, string workArea);
     event PartRegistered(uint256 indexed partId, string serialNumber, string partNumber, string operator, string workArea);
     event PartInstalled(uint256 indexed partId, uint256 indexed aircraftId, string operator, string workArea, string note);
     event PartRemovedTemporary(uint256 indexed partId, uint256 indexed aircraftId, string operator, string workArea, string note);
@@ -60,16 +61,17 @@ contract AircraftInventoryRegistry is BaseRelayRecipient {
         string memory _model,
         string memory _aircraft,
         string memory _dn,
+        string memory _customer,
         string memory _operator,
         string memory _workArea
     ) public returns (uint256) {
         require(!aircraftExistsByTail[_aircraft], "Aircraft already registered");
 
         aircraftCount++;
-        aircrafts[aircraftCount] = Aircraft(aircraftCount, _model, _aircraft, _dn, true, true);
+        aircrafts[aircraftCount] = Aircraft(aircraftCount, _model, _aircraft, _dn, _customer, true, true);
         aircraftExistsByTail[_aircraft] = true;
 
-        emit AircraftRegistered(aircraftCount, _model, _aircraft, _dn, _operator, _workArea);
+        emit AircraftRegistered(aircraftCount, _model, _aircraft, _dn, _customer, _operator, _workArea);
         return aircraftCount;
     }
 
@@ -144,7 +146,11 @@ contract AircraftInventoryRegistry is BaseRelayRecipient {
         string memory _note
     ) public {
         require(parts[_partId].exists, "Part does not exist");
-        require(parts[_partId].status == PartStatus.INSTALLED, "Part is not installed");
+        require(
+            parts[_partId].status == PartStatus.INSTALLED ||
+            parts[_partId].status == PartStatus.REMOVED_TEMP,
+            "Part is not installed or temporarily removed"
+        );
 
         uint256 aircraftId = parts[_partId].currentAircraftId;
         parts[_partId].status = PartStatus.REMOVED_PERM;

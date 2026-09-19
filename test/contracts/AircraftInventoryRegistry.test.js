@@ -27,7 +27,7 @@ describe("AircraftInventoryRegistry", function () {
 
   describe("Aircraft Registration", function () {
     it("Should register a new aircraft", async function () {
-      const tx = await contract.registerAircraft("B737", "N12345", "DN-001", "Admin", "Hangar");
+      const tx = await contract.registerAircraft("B737", "N12345", "DN-001", "Acme", "Admin", "Hangar");
       await tx.wait();
 
       const aircraft = await contract.getAircraft(1);
@@ -35,33 +35,34 @@ describe("AircraftInventoryRegistry", function () {
       expect(aircraft.model).to.equal("B737");
       expect(aircraft.aircraft).to.equal("N12345");
       expect(aircraft.dn).to.equal("DN-001");
+      expect(aircraft.customer).to.equal("Acme");
       expect(aircraft.active).to.be.true;
       expect(aircraft.exists).to.be.true;
     });
 
     it("Should emit AircraftRegistered event", async function () {
-      await expect(contract.registerAircraft("B737", "N12345", "DN-001", "Admin", "Hangar"))
+      await expect(contract.registerAircraft("B737", "N12345", "DN-001", "Acme", "Admin", "Hangar"))
         .to.emit(contract, "AircraftRegistered")
-        .withArgs(1, "B737", "N12345", "DN-001", "Admin", "Hangar");
+        .withArgs(1, "B737", "N12345", "DN-001", "Acme", "Admin", "Hangar");
     });
 
     it("Should increment aircraft count", async function () {
-      await contract.registerAircraft("B737", "N12345", "DN-001", "Admin", "Hangar");
+      await contract.registerAircraft("B737", "N12345", "DN-001", "Acme", "Admin", "Hangar");
       expect(await contract.aircraftCount()).to.equal(1);
 
-      await contract.registerAircraft("A320", "N67890", "DN-002", "Admin", "Hangar");
+      await contract.registerAircraft("A320", "N67890", "DN-002", "Acme", "Admin", "Hangar");
       expect(await contract.aircraftCount()).to.equal(2);
     });
 
     it("Should not allow duplicate tail numbers", async function () {
-      await contract.registerAircraft("B737", "N12345", "DN-001", "Admin", "Hangar");
+      await contract.registerAircraft("B737", "N12345", "DN-001", "Acme", "Admin", "Hangar");
       await expect(
-        contract.registerAircraft("B737", "N12345", "DN-002", "Admin", "Hangar")
+        contract.registerAircraft("B737", "N12345", "DN-002", "Acme", "Admin", "Hangar")
       ).to.be.revertedWith("Aircraft already registered");
     });
 
     it("Should get aircraft by tail number", async function () {
-      await contract.registerAircraft("B737", "N12345", "DN-001", "Admin", "Hangar");
+      await contract.registerAircraft("B737", "N12345", "DN-001", "Acme", "Admin", "Hangar");
       const aircraft = await contract.getAircraftByTail("N12345");
       expect(aircraft.aircraft).to.equal("N12345");
     });
@@ -106,7 +107,7 @@ describe("AircraftInventoryRegistry", function () {
 
   describe("Part Installation", function () {
     beforeEach(async function () {
-      await contract.registerAircraft("B737", "N12345", "DN-001", "Admin", "Hangar");
+      await contract.registerAircraft("B737", "N12345", "DN-001", "Acme", "Admin", "Hangar");
       await contract.registerPart("SN-001", "PN-001", "Admin", "Workshop", "New part");
     });
 
@@ -156,7 +157,7 @@ describe("AircraftInventoryRegistry", function () {
 
   describe("Part Removal", function () {
     beforeEach(async function () {
-      await contract.registerAircraft("B737", "N12345", "DN-001", "Admin", "Hangar");
+      await contract.registerAircraft("B737", "N12345", "DN-001", "Acme", "Admin", "Hangar");
       await contract.registerPart("SN-001", "PN-001", "Admin", "Workshop", "New part");
       await contract.installPart(1, 1, "Admin", "Hangar", "Installed");
     });
@@ -196,17 +197,31 @@ describe("AircraftInventoryRegistry", function () {
       ).to.be.revertedWith("Part is not installed");
     });
 
-    it("Should not allow permanent removal of non-installed part", async function () {
+    it("Should permanently remove a temporarily removed part", async function () {
       await contract.removePartTemporary(1, "Admin", "Hangar", "Inspection");
+
       await expect(
         contract.removePartPermanent(1, "Admin", "Hangar", "Try again")
-      ).to.be.revertedWith("Part is not installed");
+      ).to.emit(contract, "PartRemovedPermanent")
+        .withArgs(1, 0, "Admin", "Hangar", "Try again");
+
+      const part = await contract.getPart(1);
+      expect(part.status).to.equal(3); // REMOVED_PERM
+      expect(part.currentAircraftId).to.equal(0);
+    });
+
+    it("Should not allow permanent removal of a part in stock", async function () {
+      await contract.registerPart("SN-002", "PN-002", "Admin", "Workshop", "Part 2");
+
+      await expect(
+        contract.removePartPermanent(2, "Admin", "Hangar", "Try again")
+      ).to.be.revertedWith("Part is not installed or temporarily removed");
     });
   });
 
   describe("Return to Stock", function () {
     beforeEach(async function () {
-      await contract.registerAircraft("B737", "N12345", "DN-001", "Admin", "Hangar");
+      await contract.registerAircraft("B737", "N12345", "DN-001", "Acme", "Admin", "Hangar");
       await contract.registerPart("SN-001", "PN-001", "Admin", "Workshop", "New part");
       await contract.installPart(1, 1, "Admin", "Hangar", "Installed");
       await contract.removePartTemporary(1, "Admin", "Hangar", "Inspection");
@@ -246,7 +261,7 @@ describe("AircraftInventoryRegistry", function () {
 
   describe("Movement History", function () {
     beforeEach(async function () {
-      await contract.registerAircraft("B737", "N12345", "DN-001", "Admin", "Hangar");
+      await contract.registerAircraft("B737", "N12345", "DN-001", "Acme", "Admin", "Hangar");
       await contract.registerPart("SN-001", "PN-001", "Admin", "Workshop", "New part");
       await contract.installPart(1, 1, "Admin", "Hangar", "Installed");
       await contract.removePartTemporary(1, "Admin", "Hangar", "Inspection");
@@ -282,7 +297,7 @@ describe("AircraftInventoryRegistry", function () {
   describe("Full Lifecycle", function () {
     it("Should complete full part lifecycle", async function () {
       // Register aircraft
-      await contract.registerAircraft("B737", "N12345", "DN-001", "Admin", "Hangar");
+      await contract.registerAircraft("B737", "N12345", "DN-001", "Acme", "Admin", "Hangar");
 
       // Register part
       await contract.registerPart("SN-001", "PN-001", "Admin", "Workshop", "New part");

@@ -155,6 +155,9 @@ When you register an aircraft, the smart contract:
 
 #### 1. Register an Aircraft
 
+`operator` and `workArea` are optional for aircraft registration. They are
+required only for part movements.
+
 ```bash
 curl -X POST http://localhost:3000/api/aircraft/register \
   -H "Content-Type: application/json" \
@@ -162,6 +165,7 @@ curl -X POST http://localhost:3000/api/aircraft/register \
     "model": "Boeing 737-800",
     "aircraft": "N12345",
     "dn": "Distinguished Name info",
+    "customer": "Acme Airlines",
     "operator": "John Doe",
     "workArea": "Maintenance Hangar A"
   }'
@@ -195,6 +199,7 @@ curl http://localhost:3000/api/aircraft/1
   "model": "Boeing 737-800",
   "aircraft": "N12345",
   "dn": "Distinguished Name info",
+  "customer": "Acme Airlines",
   "active": true
 }
 ```
@@ -224,6 +229,9 @@ This returns the same information but searches by tail number instead of ID.
 ### Step-by-Step
 
 #### 1. Register a Part
+
+`operator` and `workArea` are optional for part registration. They are required
+for subsequent part movements such as installation, removal, or return to stock.
 
 ```bash
 curl -X POST http://localhost:3000/api/parts/register \
@@ -490,7 +498,7 @@ Here is the complete sequence of API calls for a typical workflow:
 # 1. Register an aircraft
 curl -X POST http://localhost:3000/api/aircraft/register \
   -H "Content-Type: application/json" \
-  -d '{"model":"B737","aircraft":"N12345","dn":"DN-001","operator":"Admin","workArea":"Hangar"}'
+  -d '{"model":"B737","aircraft":"N12345","dn":"DN-001","customer":"Acme Airlines","operator":"Admin","workArea":"Hangar"}'
 
 # 2. Register a part
 curl -X POST http://localhost:3000/api/parts/register \

@@ -69,6 +69,9 @@ class BlockchainService {
     this.contract = null;
     this.network = process.env.NETWORK || "testnet";
     this.initialized = false;
+    // Serializa las transacciones para evitar que dos solicitudes obtengan
+    // y envíen el mismo nonce simultáneamente.
+    this.transactionQueue = Promise.resolve();
   }
 
   async init() {
@@ -96,12 +99,13 @@ class BlockchainService {
     const now = new Date();
     const expiration_date = now.getTime() + 5 * 60 * 1000;
 
-    this.signer = new LacchainSigner(
+    const lacchainSigner = new LacchainSigner(
       process.env.NAAS_USER_PRIVATE_KEY,
       this.provider,
       kmsAddress,
       expiration_date
     );
+    this.signer = new ethers.NonceManager(lacchainSigner);
 
     const deploymentFile = path.join(
       __dirname,
@@ -151,15 +155,32 @@ class BlockchainService {
   }
 
   async sendTransaction(method, args) {
+    const operation = this.transactionQueue.then(() =>
+      this.sendTransactionSerially(method, args)
+    );
+
+    // Una operación fallida no debe bloquear las siguientes transacciones.
+    this.transactionQueue = operation.catch(() => undefined);
+    return operation;
+  }
+
+  async sendTransactionSerially(method, args) {
     if (!this.initialized || !this.contract) {
       throw new Error("Blockchain service not initialized");
     }
 
-    const address = await this.signer.getAddress();
-    const nonce = await this.provider.getTransactionCount(address, "latest");
-
-    const tx = await this.contract[method](...args, { nonce });
-    const receipt = await tx.wait();
+    let receipt;
+    try {
+      // NonceManager obtiene el nonce pendiente y lo incrementa de forma
+      // segura para la siguiente transacción.
+      const tx = await this.contract[method](...args);
+      receipt = await tx.wait();
+    } catch (error) {
+      // Si el envío falla, descartar el nonce local para resincronizarlo con
+      // el estado pendiente real de la red en la siguiente operación.
+      this.signer.reset();
+      throw error;
+    }
 
     const events = receipt.logs
       .map((log) => {

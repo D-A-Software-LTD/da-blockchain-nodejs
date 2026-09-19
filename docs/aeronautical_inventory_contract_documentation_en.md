@@ -22,7 +22,7 @@ This approach avoids overloading the blockchain with complex queries or lengthy 
 
 The domain can be modeled around three core entities: `Aircraft`, `Part`, and `Movement`.
 
-- `Aircraft`: Represents the aircraft, identified by its tail number (`aircraft`) and model.
+- `Aircraft`: Represents the aircraft, identified by its tail number (`aircraft`), model, and customer.
 - `Part`: Represents the component, identified by its `serialNumber` and `partNumber`.
 - `Movement`: Represents each action performed on a part, such as installation or removal, including who performed it and when it occurred.
 
@@ -71,6 +71,7 @@ struct Aircraft {
     string model;
     string aircraft;
     string dn;
+    string customer;
     bool active;
     bool exists;
 }
@@ -120,12 +121,15 @@ enum MovementType {
 
 The minimum recommended contract interface includes the following functions:
 
-- `registerAircraft(string model, string aircraft, string dn, string operator, string workArea)`
-- `registerPart(string serialNumber, string partNumber, string operator, string workArea, string note)`
+- `registerAircraft(string model, string aircraft, string dn, string customer, string operator, string workArea)` — `operator` and `workArea` are optional metadata.
+- `registerPart(string serialNumber, string partNumber, string operator, string workArea, string note)` — `operator` and `workArea` are optional at registration.
 - `installPart(uint256 partId, uint256 aircraftId, string operator, string workArea, string note)`
 - `removePartTemporary(uint256 partId, string operator, string workArea, string note)`
 - `removePartPermanent(uint256 partId, string operator, string workArea, string note)`
 - `returnPartToStock(uint256 partId, string operator, string workArea, string note)`
+
+`operator` and `workArea` are required for part movement functions (`installPart`,
+`removePartTemporary`, `removePartPermanent`, and `returnPartToStock`).
 - `getPart(uint256 partId)`
 - `getAircraft(uint256 aircraftId)`
 - `getPartMovementCount(uint256 partId)`
@@ -138,7 +142,7 @@ The query functions return the current state, while movement records can be cons
 Events are especially important because they simplify indexing, auditing, and synchronization with external services.
 
 ```solidity
-event AircraftRegistered(uint256 indexed aircraftId, string model, string aircraft, string dn, string operator, string workArea);
+event AircraftRegistered(uint256 indexed aircraftId, string model, string aircraft, string dn, string customer, string operator, string workArea);
 event PartRegistered(uint256 indexed partId, string serialNumber, string partNumber, string operator, string workArea);
 event PartInstalled(uint256 indexed partId, uint256 indexed aircraftId, string operator, string workArea, string note);
 event PartRemovedTemporary(uint256 indexed partId, uint256 indexed aircraftId, string operator, string workArea, string note);

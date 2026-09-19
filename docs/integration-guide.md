@@ -19,6 +19,9 @@ Your Inventory System                Blockchain API                 L-Net
 
 ## Step 1: Register an Aircraft
 
+`operator` and `workArea` are optional when registering an aircraft. They are
+only needed when operational movement traceability is required.
+
 ### Request
 
 ```http
@@ -29,6 +32,7 @@ Content-Type: application/json
   "model": "Boeing 737-800",
   "aircraft": "N12345",
   "dn": "Distinguished Name info",
+  "customer": "Acme Airlines",
   "operator": "John Doe",
   "workArea": "Maintenance Hangar A"
 }
@@ -57,6 +61,9 @@ VALUES ('Boeing 737-800', 'N12345', 'DN-001', '0xabc123def456...', 12345);
 ---
 
 ## Step 2: Register a Part
+
+`operator` and `workArea` are optional when registering a part. They are
+required for part movements such as installation, removal, and return to stock.
 
 ### Request
 
@@ -151,6 +158,7 @@ Content-Type: application/json
     "model": "Boeing 737-800",
     "aircraft": "N12345",
     "dn": "Distinguished Name info",
+    "customer": "Acme Airlines",
     "active": true
   }
 }
@@ -167,6 +175,7 @@ Content-Type: application/json
     "model": "Boeing 737-800",
     "aircraft": "N12345",
     "dn": "Distinguished Name info",
+    "customer": "Acme Airlines",
     "active": true
   },
   "differences": []
@@ -184,6 +193,7 @@ Content-Type: application/json
     "model": "Boeing 737-800",
     "aircraft": "N12345",
     "dn": "Distinguished Name info",
+    "customer": "Acme Airlines",
     "active": true
   },
   "differences": [
@@ -244,6 +254,7 @@ Content-Type: application/json
         "model": "Boeing 737-800",
         "aircraft": "N12345",
         "dn": "DN-001",
+        "customer": "Acme Airlines",
         "active": true
       }
     },
@@ -253,6 +264,7 @@ Content-Type: application/json
         "model": "Airbus A320",
         "aircraft": "N67890",
         "dn": "DN-002",
+        "customer": "Acme Airlines",
         "active": true
       }
     }

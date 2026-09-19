@@ -76,6 +76,7 @@ class VerificationService {
       model: data.model || "",
       aircraft: data.aircraft || "",
       dn: data.dn || "",
+      customer: data.customer || "",
       active: data.active !== undefined ? data.active : true,
     };
   }
@@ -113,6 +114,7 @@ class VerificationService {
         model: blockchainAircraft.model,
         aircraft: blockchainAircraft.aircraft,
         dn: blockchainAircraft.dn,
+        customer: blockchainAircraft.customer,
         active: blockchainAircraft.active,
       });
 
@@ -128,6 +130,7 @@ class VerificationService {
           model: blockchainAircraft.model,
           aircraft: blockchainAircraft.aircraft,
           dn: blockchainAircraft.dn,
+          customer: blockchainAircraft.customer,
           active: blockchainAircraft.active,
         },
         differences,

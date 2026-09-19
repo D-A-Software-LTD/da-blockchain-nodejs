@@ -19,8 +19,6 @@ const { API_KEY_ENV, requireApiKey } = require("../middleware/auth");
  *             required:
  *               - serialNumber
  *               - partNumber
- *               - operator
- *               - workArea
  *               - note
  *             properties:
  *               serialNumber:
@@ -45,8 +43,6 @@ router.post(
   [
     body("serialNumber").notEmpty().withMessage("Serial number is required"),
     body("partNumber").notEmpty().withMessage("Part number is required"),
-    body("operator").notEmpty().withMessage("Operator is required"),
-    body("workArea").notEmpty().withMessage("Work area is required"),
     body("note").notEmpty().withMessage("Note is required"),
   ],
   async (req, res) => {
@@ -56,7 +52,7 @@ router.post(
     }
 
     try {
-      const { serialNumber, partNumber, operator, workArea, note } = req.body;
+      const { serialNumber, partNumber, operator = "", workArea = "", note } = req.body;
       const result = await BlockchainService.sendTransaction("registerPart", [
         serialNumber,
         partNumber,

@@ -20,14 +20,15 @@ const { API_KEY_ENV, requireApiKey } = require("../middleware/auth");
  *               - model
  *               - aircraft
  *               - dn
- *               - operator
- *               - workArea
+ *               - customer
  *             properties:
  *               model:
  *                 type: string
  *               aircraft:
  *                 type: string
  *               dn:
+ *                 type: string
+ *               customer:
  *                 type: string
  *               operator:
  *                 type: string
@@ -46,8 +47,7 @@ router.post(
     body("model").notEmpty().withMessage("Model is required"),
     body("aircraft").notEmpty().withMessage("Aircraft tail number is required"),
     body("dn").notEmpty().withMessage("DN is required"),
-    body("operator").notEmpty().withMessage("Operator is required"),
-    body("workArea").notEmpty().withMessage("Work area is required"),
+    body("customer").notEmpty().withMessage("Customer is required"),
   ],
   async (req, res) => {
     const errors = validationResult(req);
@@ -56,11 +56,12 @@ router.post(
     }
 
     try {
-      const { model, aircraft, dn, operator, workArea } = req.body;
+      const { model, aircraft, dn, customer, operator = "", workArea = "" } = req.body;
       const result = await BlockchainService.sendTransaction("registerAircraft", [
         model,
         aircraft,
         dn,
+        customer,
         operator,
         workArea,
       ]);
@@ -96,6 +97,7 @@ router.get("/tail/:tail", requireApiKey(API_KEY_ENV.GENERAL), async (req, res) =
       model: aircraft.model,
       aircraft: aircraft.aircraft,
       dn: aircraft.dn,
+      customer: aircraft.customer,
       active: aircraft.active,
     });
   } catch (error) {
@@ -128,6 +130,7 @@ router.get("/:id", requireApiKey(API_KEY_ENV.GENERAL), async (req, res) => {
       model: aircraft.model,
       aircraft: aircraft.aircraft,
       dn: aircraft.dn,
+      customer: aircraft.customer,
       active: aircraft.active,
     });
   } catch (error) {

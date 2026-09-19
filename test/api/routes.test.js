@@ -12,6 +12,7 @@ jest.mock("../../src/services/blockchain", () => {
           model: "B737",
           aircraft: "N12345",
           dn: "DN-001",
+          customer: "Acme",
           active: true,
           exists: true,
         });
@@ -156,6 +157,7 @@ describe("API Routes", () => {
             model: "B737",
             aircraft: "N12345",
             dn: "DN-001",
+            customer: "Acme",
             operator: "Admin",
             workArea: "Hangar",
           });
@@ -183,10 +185,32 @@ describe("API Routes", () => {
             model: "",
             aircraft: "N12345",
             dn: "DN-001",
+            customer: "Acme",
             operator: "Admin",
             workArea: "Hangar",
           });
         expect(res.status).toBe(400);
+      });
+
+      it("should register aircraft without operator or work area", async () => {
+        const res = await request(app)
+          .post("/api/aircraft/register")
+          .set("x-api-key", process.env.API_KEY)
+          .send({
+            model: "B737",
+            aircraft: "N12345",
+            dn: "DN-001",
+            customer: "Acme",
+          });
+        expect(res.status).toBe(200);
+        expect(BlockchainService.sendTransaction).toHaveBeenCalledWith("registerAircraft", [
+          "B737",
+          "N12345",
+          "DN-001",
+          "Acme",
+          "",
+          "",
+        ]);
       });
     });
 
@@ -244,6 +268,25 @@ describe("API Routes", () => {
             serialNumber: "SN-001",
           });
         expect(res.status).toBe(400);
+      });
+
+      it("should register part without operator or work area", async () => {
+        const res = await request(app)
+          .post("/api/parts/register")
+          .set("x-api-key", process.env.API_KEY)
+          .send({
+            serialNumber: "SN-001",
+            partNumber: "PN-001",
+            note: "Initial registration",
+          });
+        expect(res.status).toBe(200);
+        expect(BlockchainService.sendTransaction).toHaveBeenCalledWith("registerPart", [
+          "SN-001",
+          "PN-001",
+          "",
+          "",
+          "Initial registration",
+        ]);
       });
     });
 

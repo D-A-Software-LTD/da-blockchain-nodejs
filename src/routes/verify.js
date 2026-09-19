@@ -58,6 +58,8 @@ router.get("/tx/:hash", requireApiKey(API_KEY_ENV.GENERAL), async (req, res) => 
  *                     type: string
  *                   dn:
  *                     type: string
+ *                   customer:
+ *                     type: string
  *                   active:
  *                     type: boolean
  *     responses:
